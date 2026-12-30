@@ -1,6 +1,6 @@
 ---
 name: controls
-description: Control glen memory - turn glen on/off, go off the record (incognito, account-wide), go silent (keep recording, surface nothing), toggle glen's skill suggestions or PR review offers, or switch which organization's memory is active. Use ONLY when the user explicitly asks (e.g. "turn glen off", "go off the record", "stop recording", "stop suggesting skills", "stop offering PR reviews", "just record, don't inject anything", "switch to my personal org").
+description: Control glen memory - turn glen on/off, go off the record (incognito, account-wide), go silent (keep recording, surface nothing), toggle glen's skill suggestions, PR review offers or private-chat questions, make one chat incognito, forget a chat, or switch which organization's memory is active. Use ONLY when the user explicitly asks (e.g. "turn glen off", "go off the record", "stop recording", "stop suggesting skills", "stop offering PR reviews", "stop asking me to go incognito", "just record, don't inject anything", "switch to my personal org").
 ---
 
 ## Purpose
@@ -24,16 +24,19 @@ it over the other transport.
 
 ## Supported actions
 
-| Intent | MCP tool | CLI |
-| --- | --- | --- |
-| Show current settings | `glen_status` (mode and suggestion settings) | `glen status` (org and mode; it does not show suggestion settings) |
-| On: recall and record (the default) | `glen_set_recording` `{mode: "on"}` | `glen on` |
-| Off: recall nothing, record nothing | `glen_set_recording` `{mode: "off"}` | `glen off` |
-| Incognito: keep recalling, record nothing ("go off the record", "stop recording") | `glen_set_recording` `{mode: "incognito"}` | `glen incognito` |
-| Silent: keep recording, surface nothing ("just record, stay out of my way") | `glen_set_recording` `{mode: "silent"}` | `glen silent` |
-| Skill suggestions on or off | `glen_set_suggestions` `{skillCreation}` and/or `{skillUse}` | `glen suggestions skill-create on\|off`, `glen suggestions skill-use on\|off` |
-| PR review offers on or off (glen offering to open a PR the agent just created in the local reviewer; off by default) | `glen_set_suggestions` `{review}` | `glen suggestions review on\|off` |
-| See or switch the active org | `glen_list_orgs` (read only) | `glen org list`, `glen org switch <slug>` |
+| Intent                                                                                                                     | MCP tool                                                     | CLI                                                                                                     |
+| -------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------- |
+| Show current settings                                                                                                      | `glen_status` (mode and suggestion settings)                 | `glen status` (org and mode; it does not show suggestion settings)                                      |
+| On: recall and record (the default)                                                                                        | `glen_set_recording` `{mode: "on"}`                          | `glen on`                                                                                               |
+| Off: recall nothing, record nothing                                                                                        | `glen_set_recording` `{mode: "off"}`                         | `glen off`                                                                                              |
+| Incognito: keep recalling, record nothing ("go off the record", "stop recording")                                          | `glen_set_recording` `{mode: "incognito"}`                   | `glen incognito`                                                                                        |
+| Silent: keep recording, surface nothing ("just record, stay out of my way")                                                | `glen_set_recording` `{mode: "silent"}`                      | `glen silent`                                                                                           |
+| Skill suggestions on or off                                                                                                | `glen_set_suggestions` `{skillCreation}` and/or `{skillUse}` | `glen suggestions skill-create on\|off`, `glen suggestions skill-use on\|off`                           |
+| PR review offers on or off (glen offering to open a PR the agent just created in the local reviewer; off by default)       | `glen_set_suggestions` `{review}`                            | `glen suggestions review on\|off`                                                                       |
+| Private-chat questions on or off (glen asking whether to forget a chat that looks private and make it incognito)           | `glen_set_suggestions` `{modeSwitch}`                        | `glen suggestions mode-switch on\|off`                                                                  |
+| One chat incognito, or back on, on this machine only; account-wide off and incognito still win                             | none: needs the CLI                                          | `glen incognito on --agent <agent> --session <id>`, `glen incognito off --agent <agent> --session <id>` |
+| Forget the chat glen asked about ("looks private") and make only that chat incognito; the chat in the agent is untouched   | none: needs the CLI                                          | `glen incognito --forget`, then the command it prints                                                   |
+| See or switch the active org                                                                                               | `glen_list_orgs` (read only)                                 | `glen org list`, `glen org switch <slug>`                                                               |
 
 **Before turning capture on** (on, or silent, from off or incognito), tell the
 user in a few lines:
@@ -60,7 +63,14 @@ another org (or runs `glen org switch` on a machine with the CLI).
 
 ## Limits
 
-- Every change must reach the glen server. If the tool or command fails, the
-  setting did NOT change; tell the user.
+- `glen incognito --forget` forgets nothing by itself: it prints one command
+  per chat it could mean. Run one without asking only if the user said to
+  forget this chat, and it is the only one printed, marked as this chat and
+  naming the agent you are. Otherwise, such as when the user means the chat
+  glen asked about, ask which chat they mean before running any. Only a chat
+  that belongs to the user can be forgotten. Report a refusal as written.
+- Every change except one chat's incognito must reach the glen server. If the tool or command fails, the
+  setting did NOT change; tell the user. The exception is forgetting a chat:
+  if deleting fails, the chat is already incognito, and the error says how to retry.
 - Owners and admins can see each member's current mode and suggestion
   settings in the dashboard under Admin > Controls.
