@@ -25,6 +25,9 @@ machine that has the transcripts (after `glen login` if needed).
 - **Import:** `glen import <path…>` parses the transcripts, starts the import in
   the background, and returns right away. Tell the user it is running. Pass
   `--wait` only if the user wants it in the foreground.
+- **Only recent sessions:** add `--since YYYY-MM-DD` to import only
+  conversations active on or after that day, such as those missed while
+  recording was paused. Conversations with no dates are left out.
 - **Check progress:** `glen import --status` says running, finished, or
   stopped, with counts. glen does not tell you when it finishes.
 - **After the upload:** a finished import is uploaded, not yet remembered.
