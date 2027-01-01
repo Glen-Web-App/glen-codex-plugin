@@ -22,6 +22,10 @@ then `hint:` lines for things that may not apply. It still exits 0.
   a short device code prefilled; the user approves it to connect their account.
   If no browser can open (SSH/headless), relay the printed URL and code so the
   user can approve from any device.
+- `status: login=pending ...` → a login code is already waiting for the user to
+  approve it. Give them the link and the code from doctor's `error:` and `fix:`
+  lines, wait for them to approve, then run `glen doctor` again. Don't run
+  `glen login` now: it would replace the code they are approving.
 - `status: login=ok org=missing` → run `glen org list`, show the user the
   options, and run `glen org switch <slug>` for their choice. Never pick an
   org for them.
