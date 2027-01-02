@@ -1,6 +1,6 @@
 ---
 name: create-skill
-description: Turn what you just did (or a markdown prompt the user provides) into a reusable skill, either a local SKILL.md on this machine or a shared Glen skill saved to the org's library. Use when the user says "make this a skill", "save this as a skill", "save this as a Glen skill", or wants to capture a repeatable workflow. Also use when the user asks to share or delete a Glen skill they authored.
+description: Turn what you just did (or a markdown prompt the user provides) into a reusable skill, either a local SKILL.md on this machine or a shared Glen skill saved to the org's library. Use when the user says "make this a skill", "save this as a skill", "save this as a Glen skill", or wants to capture a repeatable workflow. Also use when the user asks to share or delete a Glen skill they authored, or to organize Glen skills into folders.
 ---
 
 ## Purpose
@@ -23,7 +23,7 @@ with `glen login`, or the glen MCP connection. If glen refuses a call (not
 signed in, wrong role, no plan), report the refusal as written; never retry
 it over the other transport.
 
-The tools are `glen_skill_*`; your client may prefix the names.
+The tools are `glen_skill_*` and `glen_folder_*`; your client may prefix the names.
 
 ## Supported actions
 
@@ -35,6 +35,10 @@ The tools are `glen_skill_*`; your client may prefix the names.
 | Save | `glen_skill_create` | `glen skill create` |
 | Share | `glen_skill_share` with `slug`, `emails` and/or `org: true` | `glen skill share <slug> --with <email>[,<email>…]` and/or `--org` |
 | Delete | `glen_skill_delete` with `slug` | `glen skill delete <slug>` |
+| List folders | `glen_folder_list` with `kind: "skill"` | `glen folder list skill` |
+| Create a folder | `glen_folder_create` with `kind: "skill"`, `name` | `glen folder create skill "<name>"` |
+| Move into a folder | `glen_folder_move` with `kind: "skill"`, `slugs`, `folder` | `glen folder move skill <slug> [<slug>…] --to "<folder>"` |
+| Take out of a folder | `glen_folder_move` with `folder: null` | `glen folder move skill <slug> [<slug>…] --out` |
 
 1. **Pick the destination first.** A request for a "glen skill", a "team skill", or a skill in their library or org is a Glen skill: save it to glen with step 5, and never write it as a local skill instead. A request for a local or personal skill file is a local skill. If the user hasn't said, ask which they want, and don't start writing until they answer. If you can't write local files (for example, a session with only the MCP tools), a Glen skill is the only destination; you can also give the user the finished `SKILL.md` text. Save a Glen skill only when the user clearly asked for it.
 2. **Gather the real workflow.** Read this conversation for the steps that actually worked. For anything done in an earlier session, search glen memory. Ask one or two clarifying questions only if the goal or trigger is genuinely ambiguous.
@@ -70,8 +74,14 @@ The tools are `glen_skill_*`; your client may prefix the names.
      `--file` and `--dir` are mutually exclusive. Drop `--deps` when there are none.
    - **Confirm and offer sharing.** The skill is private to the user by default. Ask whether to share it with the whole org (`org: true` / `--org` on save, or share later) or with specific teammates (share with their emails). Confirm the saved slug and its visibility.
 6. **Share or delete (author only, when asked).** Sharing is additive. Deleting is permanent and removes the skill for everyone it was shared with: confirm the slug with the user first.
+7. **Organize into folders (only when asked).** Skip steps 1 to 5. Folders belong to the whole org, so a move changes where everyone finds the skill, not who can see it.
+   - **List the folders first:** run `glen folder list skill`, or call `glen_folder_list` with `kind: "skill"`. Use an existing folder when it fits, with its exact name.
+   - **Create a folder** only when the user asked for a new one or agreed to it: run `glen folder create skill "<name>"`, or call `glen_folder_create` with `kind: "skill"` and `name`.
+   - **Find the slugs** with `glen skill search "<intent>"` or `glen_skill_search`.
+   - **Move them in one call:** run `glen folder move skill <slug> [<slug>…] --to "<folder>"`, or call `glen_folder_move` with `kind: "skill"`, `slugs` and `folder`. To take them out of their folder, run `glen folder move skill <slug> [<slug>…] --out`, or pass `folder: null`.
 
 ## Limits
 
 - A name that is taken in the org is a conflict: pick another name, or pass update (`update: true` / `--update`) for a skill the user authored. Only the author can update, share or delete a skill.
 - Bundled files: only `scripts/`, `references/` and `assets/`, at most 100 files. Keep them small; glen rejects an oversized bundle and names the file.
+- The user can move skills they authored; an org admin can move any skill they can see. If one skill in a move is refused or unknown, or the folder does not exist, nothing moves: tell the user which one and why. Renaming and deleting folders is done in the dashboard.
